@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case File 0447 — The Aldgate Gala Heist</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap');
+  :root{
+    --bg:#0e1118;--bg-deep:#080a0f;--paper:#ece4d2;--paper-dark:#d9cdb1;
+    --brass:#c9a668;--brass-bright:#e3c182;--red:#9a3b3b;--green:#3d6e4a;
+    --ink:#1b1915;--line:rgba(201,166,104,.22);--blue:#4a6b8a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);
+    background-image:radial-gradient(circle at 15% 10%,rgba(201,166,104,.05),transparent 45%),radial-gradient(circle at 85% 80%,rgba(154,59,59,.06),transparent 45%);
+    color:var(--paper);font-family:'Courier Prime',monospace;min-height:100vh}
+  .wrap{max-width:1080px;margin:0 auto;padding:34px 22px 110px}
+  .case-stamp{border-bottom:2px solid var(--brass);padding-bottom:16px;margin-bottom:24px}
+  .case-id{font-size:11px;letter-spacing:3px;color:var(--brass);text-transform:uppercase}
+  h1.title{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(26px,5vw,50px);letter-spacing:1px;margin:6px 0 0;text-transform:uppercase;line-height:1.04}
+  .subtitle{font-family:'Special Elite',monospace;color:var(--brass-bright);font-size:14px;margin-top:6px}
+  .role-badge{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:1px;color:var(--red);margin-top:4px;text-transform:uppercase}
+  .progress{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+  .pchip{font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:4px 9px;border:1px solid var(--line);border-radius:20px;color:rgba(236,228,210,.5)}
+  .pchip.done{background:var(--green);color:#fff;border-color:var(--green)}
+
+  .tabs{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 26px}
+  .tab{background:transparent;border:1px solid var(--line);color:var(--paper);font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:9px 14px;cursor:pointer;border-radius:2px;transition:.18s}
+  .tab:hover{border-color:var(--brass);color:var(--brass-bright)}
+  .tab.active{background:var(--brass);color:var(--bg-deep);font-weight:600}
+  .tab:focus-visible{outline:2px solid var(--brass-bright);outline-offset:2px}
+
+  .panel{display:none;animation:fade .35s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  .doc{background:var(--paper);color:var(--ink);padding:26px 28px;border-radius:1px;box-shadow:0 8px 30px rgba(0,0,0,.4);font-family:'Special Elite',monospace;line-height:1.7;position:relative;margin-bottom:22px}
+  .doc::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:repeating-linear-gradient(90deg,var(--red) 0 10px,transparent 10px 20px)}
+  .doc h2{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:1px;font-size:20px;margin-top:0;border-bottom:1px solid var(--paper-dark);padding-bottom:9px}
+  .doc p{margin:0 0 13px}
+  .meta{font-size:13px;color:#5a5343}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  .pcard{border:1px solid var(--brass);padding:16px;border-radius:2px;background:rgba(201,166,104,.05)}
+  .pcard h3{font-family:'Oswald',sans-serif;color:var(--brass-bright);margin-top:0;font-size:15px;letter-spacing:1px;text-transform:uppercase}
+  .pcard p{margin:0;font-size:14px}
+
+  /* suspects */
+  .suspect-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .suspect-card{background:var(--paper);color:var(--ink);border-radius:2px;overflow:hidden;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .2s;border:1px solid var(--paper-dark)}
+  .suspect-card:hover{transform:translateY(-4px)}
+  .suspect-card:focus-visible{outline:2px solid var(--brass-bright);outline-offset:2px}
+  .suspect-photo{height:120px;background:linear-gradient(135deg,#3a3528,#6b6248);display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:38px;color:rgba(236,228,210,.5);letter-spacing:2px}
+  .suspect-info{padding:13px 15px}
+  .suspect-name{font-family:'Oswald',sans-serif;font-weight:600;font-size:15px;margin:0 0 3px;text-transform:uppercase}
+  .suspect-role{font-size:12px;color:#6b6248}
+
+  /* modal */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(5,6,10,.85);z-index:50;align-items:center;justify-content:center;padding:20px}
+  .modal-bg.active{display:flex}
+  .modal{background:var(--paper);color:var(--ink);max-width:560px;width:100%;max-height:85vh;overflow-y:auto;padding:28px;border-radius:2px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6);font-family:'Special Elite',monospace;line-height:1.7}
+  .modal h2{font-family:'Oswald',sans-serif;text-transform:uppercase;margin-top:0;border-bottom:2px solid var(--red);padding-bottom:9px}
+  .modal label{font-weight:700;color:var(--red);display:block;margin-top:15px;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+  .stamp{display:inline-block;border:2px solid var(--red);color:var(--red);padding:3px 10px;font-family:'Oswald',sans-serif;font-weight:700;font-size:11px;letter-spacing:2px;transform:rotate(-3deg);margin-bottom:12px}
+  .modal-close{position:absolute;top:13px;right:13px;background:var(--ink);color:var(--paper);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px}
+
+  /* evidence */
+  .evidence-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:15px}
+  .ev{background:var(--paper);color:var(--ink);padding:17px;border-radius:2px;box-shadow:0 6px 18px rgba(0,0,0,.3);border-left:5px solid var(--brass)}
+  .ev.a{border-left-color:var(--blue)} .ev.b{border-left-color:var(--red)}
+  .ev-tag{font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:2px;display:inline-block;margin-bottom:9px;background:var(--ink);color:var(--paper)}
+  .ev.a .ev-tag{background:var(--blue)} .ev.b .ev-tag{background:var(--red)}
+  .ev-title{font-family:'Oswald',sans-serif;font-weight:600;margin:0 0 7px;font-size:15px;text-transform:uppercase}
+  .ev p{font-family:'Special Elite',monospace;font-size:14px;line-height:1.6;margin:0}
+
+  /* contradiction catcher */
+  .testimony{background:var(--paper);color:var(--ink);padding:18px 20px;border-radius:2px;margin-bottom:13px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-family:'Special Elite',monospace}
+  .testimony .who{font-family:'Oswald',sans-serif;font-weight:600;text-transform:uppercase;font-size:14px;margin-bottom:5px;color:var(--ink)}
+  .testimony .says{font-size:15px;line-height:1.55;margin-bottom:12px;font-style:italic}
+  .verdict-btns{display:flex;gap:8px}
+  .vbtn{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:1px;font-size:12px;font-weight:600;padding:8px 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer}
+  .vbtn.sel-truth{background:var(--green);color:#fff;border-color:var(--green)}
+  .vbtn.sel-lie{background:var(--red);color:#fff;border-color:var(--red)}
+  .vbtn:focus-visible{outline:2px solid var(--brass)}
+
+  /* deduction board */
+  .ded-row{display:grid;grid-template-columns:1fr 200px;gap:12px;align-items:center;background:var(--paper);color:var(--ink);padding:14px 16px;border-radius:2px;margin-bottom:11px;font-family:'Special Elite',monospace}
+  @media(max-width:640px){.ded-row{grid-template-columns:1fr}}
+  .ded-clue{font-size:14px;line-height:1.5}
+  select{font-family:'Oswald',sans-serif;font-size:13px;padding:9px 10px;border:2px solid var(--ink);border-radius:2px;background:var(--paper-dark);width:100%;text-transform:uppercase;cursor:pointer}
+  select:focus-visible{outline:2px solid var(--brass)}
+
+  /* cipher */
+  .cipher-box{background:var(--paper);color:var(--ink);padding:28px;border-radius:2px;box-shadow:0 8px 30px rgba(0,0,0,.4);font-family:'Special Elite',monospace}
+  .cipher-box h2{font-family:'Oswald',sans-serif;text-transform:uppercase;margin-top:0}
+  .cipher-text{font-family:'Courier Prime',monospace;font-size:21px;letter-spacing:5px;background:var(--ink);color:var(--brass-bright);padding:18px;border-radius:2px;text-align:center;margin:18px 0;word-break:break-all}
+  details summary{cursor:pointer;color:var(--red);font-weight:700;margin-top:14px}
+  input[type=text]{font-family:'Courier Prime',monospace;font-size:16px;padding:10px 14px;border:2px solid var(--ink);border-radius:2px;width:100%;max-width:280px;background:var(--paper-dark)}
+  input[type=text]:focus-visible{outline:2px solid var(--red)}
+
+  .btn{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:1px;font-weight:600;font-size:13px;background:var(--brass);color:var(--bg-deep);border:none;padding:12px 22px;border-radius:2px;cursor:pointer;margin-top:14px;transition:.2s}
+  .btn:hover{background:var(--brass-bright)}
+  .btn.secondary{background:transparent;color:var(--paper);border:2px solid var(--brass)}
+  .btn:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+
+  .feedback{margin-top:13px;font-weight:700;font-family:'Oswald',sans-serif;letter-spacing:.5px}
+  .feedback.correct{color:var(--green)} .feedback.wrong{color:var(--red)}
+
+  /* accusation */
+  .accuse-block{margin:14px 0 8px}
+  .accuse-block h3{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:14px;letter-spacing:1px;color:var(--brass-bright)}
+  .accuse-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .ac-opt{background:var(--paper-dark);color:var(--ink);border:2px solid transparent;padding:12px;border-radius:2px;cursor:pointer;text-align:center;font-family:'Oswald',sans-serif;font-weight:600;text-transform:uppercase;font-size:12px}
+  .ac-opt:hover{border-color:var(--red)}
+  .ac-opt.sel{border-color:var(--red);background:rgba(154,59,59,.15)}
+  .reveal{display:none;margin-top:20px;padding-top:18px;border-top:2px dashed var(--paper-dark)}
+  .reveal.show{display:block;animation:fade .5s ease}
+
+  .footer-note{text-align:center;color:rgba(236,228,210,.4);font-size:12px;margin-top:46px;letter-spacing:1px}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="case-stamp">
+    <div class="case-id">Case File No. 0447 — Confidential</div>
+    <h1 class="title">The Aldgate Gala Heist</h1>
+    <div class="subtitle">Two detectives. One stolen sapphire. Everyone in the room is lying about something.</div>
+    <div class="role-badge" id="roleBadge">YOUR COPY — DETECTIVE ONE · Witness & Alibi File (blue cards)</div>
+    <div class="progress" id="progress">
+      <span class="pchip" data-step="contradictions">1 · Testimony</span>
+      <span class="pchip" data-step="deduction">2 · Deduction</span>
+      <span class="pchip" data-step="cipher">3 · Breaker Code</span>
+      <span class="pchip" data-step="accuse">4 · Accusation</span>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-panel="briefing">Briefing</button>
+    <button class="tab" data-panel="suspects">Suspects</button>
+    <button class="tab" data-panel="evidence">Evidence</button>
+    <button class="tab" data-panel="contradictions">Testimony</button>
+    <button class="tab" data-panel="deduction">Deduction Board</button>
+    <button class="tab" data-panel="cipher">Breaker Code</button>
+    <button class="tab" data-panel="accuse">Accusation</button>
+  </div>
+
+  <!-- BRIEFING -->
+  <div class="panel active" id="panel-briefing">
+    <div class="doc">
+      <h2>Incident Report</h2>
+      <p class="meta">The Hendricks Foundation Gala · Aldgate Hall · Saturday, 9:47 PM</p>
+      <p>The <strong>Velmara Sapphire</strong> — 38 carats, on private loan — vanished from a locked display case during an eleven-second blackout. One door in, one door out. The lights came back, and the stone was gone.</p>
+      <p>The obvious answer arrived almost too neatly: the security consultant's keycard opened the gallery at 9:47:04. Case closed? A good detective doesn't trust a gift-wrapped suspect. Someone in this room wanted the trail to end exactly there.</p>
+      <p><strong>Your job is bigger than one thief.</strong> The heist needed someone on the floor to take the stone — and someone on the inside to kill the lights, plant the blame, and clear the path. Find <em>both</em>.</p>
+    </div>
+    <div class="grid2">
+      <div class="pcard"><h3>Detective One — You</h3><p>You hold the <strong>witness statements & alibi notes</strong> (blue cards). Read only yours; tell your partner what you find in your own words.</p></div>
+      <div class="pcard"><h3>Detective Two — Your Partner</h3><p>She holds the <strong>records, logs & financials</strong> (red cards). Same rule — she reads only hers and reports out loud.</p></div>
+    </div>
+    <div class="doc" style="margin-top:22px">
+      <h2>How To Crack It</h2>
+      <p>1. Read all six <strong>Suspects</strong> together — shared.</p>
+      <p>2. Split the <strong>Evidence</strong>: you read blue, she reads red, describe to each other.</p>
+      <p>3. <strong>Testimony</strong>: mark each statement Truth or Lie. A lie only counts if you can name the evidence that breaks it.</p>
+      <p>4. <strong>Deduction Board</strong>: assign each clue to the suspect it implicates or clears. The board tells you when your logic is airtight.</p>
+      <p>5. <strong>Breaker Code</strong>: the saboteur reset the corridor breaker with a 4-digit code hidden across four evidence cards. Solve it together.</p>
+      <p>6. <strong>Accusation</strong>: name the <em>thief</em> AND the <em>inside accomplice</em>. Lock in separately, then reveal.</p>
+    </div>
+  </div>
+
+  <!-- SUSPECTS -->
+  <div class="panel" id="panel-suspects"><div class="suspect-grid" id="suspectGrid"></div></div>
+
+  <!-- EVIDENCE -->
+  <div class="panel" id="panel-evidence"><div class="evidence-grid" id="evidenceGrid"></div></div>
+
+  <!-- CONTRADICTIONS -->
+  <div class="panel" id="panel-contradictions">
+    <div class="doc" style="padding:20px 24px">
+      <h2>Interrogation Transcripts</h2>
+      <p style="margin:0">Eight statements. Some are true, some are lies that an evidence card can disprove. Mark each. Watch for people who are <em>evasive but honest</em> — refusing to answer isn't the same as lying.</p>
+    </div>
+    <div id="testimonyList"></div>
+    <button class="btn" onclick="checkTestimony()">Check My Verdicts</button>
+    <div class="feedback" id="testFeedback"></div>
+  </div>
+
+  <!-- DEDUCTION -->
+  <div class="panel" id="panel-deduction">
+    <div class="doc" style="padding:20px 24px">
+      <h2>Deduction Board</h2>
+      <p style="margin:0">Each clue points at one person — as a culprit, a link, or an alibi that clears them. Assign all eight. The board confirms when every assignment holds together. Two suspects will end up implicated, not one.</p>
+    </div>
+    <div id="dedList"></div>
+    <button class="btn" onclick="checkDeduction()">Test My Logic</button>
+    <div class="feedback" id="dedFeedback"></div>
+  </div>
+
+  <!-- CIPHER -->
+  <div class="panel" id="panel-cipher">
+    <div class="cipher-box">
+      <h2>The Breaker Reset Code</h2>
+      <p>Whoever killed the lights reset the service-corridor breaker with a 4-digit code, scrawled on the panel in shorthand. Four references survived:</p>
+      <div class="cipher-text">TILL·6 — SHOW·11 — BADGE·8 — DEBT·6</div>
+      <p>Each tag names an <strong>evidence card</strong>; the number is a <strong>word position</strong> in that card's text. Count to that word, take its <strong>first letter</strong>, convert to its place in the alphabet (A=1 … I=9). Four words → four digits.</p>
+      <p style="font-size:13px;color:#6b6248">TILL = Bar Till Log · SHOW = Event Run-of-Show · BADGE = Badge Report · DEBT = Debt Payment. Count every word, small ones included. (All four target letters land in A–I, so every digit is 1–9.)</p>
+      <details><summary>Stuck? Tap for a nudge</summary><p>These four cards live in the Evidence tab — two are blue (yours), two are red (hers), so you'll need each other. Read the sentence slowly and point at each word as you count.</p></details>
+      <label for="codeGuess" style="display:block;margin-top:18px;font-family:'Oswald',sans-serif;font-weight:600;font-size:13px;letter-spacing:1px;text-transform:uppercase">Enter the 4-digit code</label>
+      <input type="text" id="codeGuess" maxlength="4" placeholder="????" inputmode="numeric">
+      <br><button class="btn" onclick="checkCode()">Submit Code</button>
+      <div class="feedback" id="codeFeedback"></div>
+    </div>
+  </div>
+
+  <!-- ACCUSE -->
+  <div class="panel" id="panel-accuse">
+    <div class="doc">
+      <h2>Final Accusation</h2>
+      <p>Decide privately — don't show your partner your screen. Name both, then compare out loud before the reveal.</p>
+      <div class="accuse-block"><h3>The Thief — who physically took the stone</h3><div class="accuse-grid" id="thiefGrid"></div></div>
+      <div class="accuse-block"><h3>The Inside Accomplice — who killed the lights and framed the patsy</h3><div class="accuse-grid" id="accGrid"></div></div>
+      <button class="btn secondary" id="revealBtn" onclick="revealAnswer()">Reveal the Truth</button>
+      <div class="reveal" id="revealBox"><h2 style="border:none;color:var(--brass-bright)">Lock It In</h2><div id="scoreLine" style="font-family:'Oswald',sans-serif;font-weight:600;margin-bottom:12px"></div><p>Your accusation is recorded. The full solution lives only in the host's master file — once you've <strong>both</strong> named your thief and accomplice out loud, have the host reveal the truth.</p><p style="color:#6b6248;font-size:13px">(Player files don't carry the answer, so neither of you can peek.)</p></div></div></div>
+  <div class="footer-note>CONFIDENTIAL — FOR DETECTIVE EYES ONLY</div>
+</div>
+
+<div class="modal-bg" id="modalBg"><div class="modal"><button class="modal-close" id="modalClose" aria-label="Close">×</button><div id="modalContent"></div></div></div>
+
+<script>
+const IS_MASTER = false;
+
+const suspects = [
+  {id:'adrienne',name:'Adrienne Voss',role:'Board Member',
+   motive:'Passed over for board chair; openly resentful of the host.',
+   alibi:'Valet pulled her car at 9:31 PM for a phone call; receipt timestamped, never returned before the blackout.',
+   secret:'Quietly selling her own jewelry to cover donations she can\'t afford — embarrassing, not criminal.'},
+  {id:'victor',name:'Victor Renner',role:'Security Consultant',
+   motive:'Bitter about being passed over for a permanent head-of-security job.',
+   alibi:'On the kitchen camera at 9:47:04 — the exact second his keycard supposedly opened the gallery.',
+   secret:'His keycard credentials were duplicated. He doesn\'t know it yet.'},
+  {id:'lucia',name:'Lucia Bayard',role:'Art Appraiser',
+   motive:'Appraised the sapphire suspiciously low for insurance.',
+   alibi:'In the east stairwell during the theft with a companion she refuses to name.',
+   secret:'The low appraisal was a favor for a lover (the co-host\'s spouse); the secrecy is an affair, not theft.'},
+  {id:'tomas',name:'Tomas Quill',role:'Junior Curator',
+   motive:'Buried in gambling debt; desperate for a fast payout.',
+   alibi:'Claims he was at the north bar 9:40–9:50 — but offers no one who clearly saw him during the blackout.',
+   secret:'One of his debts was mysteriously paid off a week before the gala.'},
+  {id:'marguerite',name:'Marguerite Sole',role:'Gala Co-Host',
+   motive:'A "tragic theft" at her own gala draws donor sympathy and press.',
+   alibi:'Gave the toast on stage — though the toast wrapped at 9:45, before the lights failed.',
+   secret:'Holds the master access list as co-host; recently moved money to someone on staff.'},
+  {id:'desmond',name:'Desmond Hale',role:'Collector\'s Assistant',
+   motive:'His employer (the owner) is in debt — an insurance angle looked plausible.',
+   alibi:'Wifi logs show his phone stationary in the lobby the entire evening.',
+   secret:'The owner did once consider insurance fraud — but the policy had lapsed, so the idea was dropped.'}
+];
+
+const evidence = [
+{tag:'Detective One',cls:'a',title:'Witness Statement — Bartender',body:'I was slammed during the toast. Honestly I can\'t swear Tomas was at my bar the whole time — there\'s a stretch I just don\'t remember serving him.'},
+{tag:'Detective One',cls:'a',title:'Witness Statement — Valet',body:'Adrienne Voss\'s car was pulled at 9:31 for a call. She didn\'t come back in before the commotion started.'},
+{tag:'Detective One',cls:'a',title:'Alibi Note — Victor Renner',body:'Kitchen camera holds Victor by the dessert table at 9:47:04 — the same second his card hit the gallery door. He can\'t be in two places.'},
+{tag:'Detective One',cls:'a',title:'Alibi Note — Lucia Bayard',body:'Lucia was in the east stairwell with someone she won\'t name. Evasive, but the companion quietly confirms it.'},
+{tag:'Detective One',cls:'a',title:'Event Run-of-Show',body:'Per the schedule the toast wrapped at nine forty five immediately before the lights failed.'},
+{tag:'Detective One',cls:'a',title:'Bar Till Log',body:'The register quietly recorded no drink orders during that decisive eleven second blackout.'}
+];
+
+// ---- tabs ----
+const tabs=document.querySelectorAll('.tab');
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  tabs.forEach(x=>x.classList.remove('active'));t.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+t.dataset.panel).classList.add('active');
+}));
+
+// ---- suspects ----
+const sg=document.getElementById('suspectGrid');
+suspects.forEach(s=>{
+  const c=document.createElement('div');c.className='suspect-card';c.tabIndex=0;c.setAttribute('role','button');
+  c.innerHTML=`<div class="suspect-photo">${s.name.split(' ').map(n=>n[0]).join('')}</div><div class="suspect-info"><div class="suspect-name">${s.name}</div><div class="suspect-role">${s.role}</div></div>`;
+  const open=()=>{document.getElementById('modalContent').innerHTML=
+    `<span class="stamp">Dossier</span><h2>${s.name}</h2><p class="meta">${s.role}</p>
+     <label>Motive</label><p>${s.motive}</p><label>Alibi</label><p>${s.alibi}</p><label>Whispers</label><p>${s.secret}</p>`;
+    document.getElementById('modalBg').classList.add('active');};
+  c.addEventListener('click',open);
+  c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+  sg.appendChild(c);
+});
+document.getElementById('modalClose').onclick=()=>document.getElementById('modalBg').classList.remove('active');
+document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')e.target.classList.remove('active');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('modalBg').classList.remove('active');});
+
+// ---- evidence ----
+const eg=document.getElementById('evidenceGrid');
+evidence.forEach(e=>{
+  const c=document.createElement('div');c.className='ev '+e.cls;
+  c.innerHTML=`<span class="ev-tag">${e.tag} only</span><div class="ev-title">${e.title}</div><p>${e.body}</p>`;
+  eg.appendChild(c);
+});
+
+// ---- contradiction catcher ----
+const statements=[
+  {id:'S1',who:'Tomas Quill',says:'"I was pouring drinks at the north bar the whole time — never left for a second."',lie:true},
+  {id:'S2',who:'Marguerite Sole',says:'"I was up on stage giving the toast at the very moment it happened."',lie:true},
+  {id:'S3',who:'Victor Renner',says:'"I never went near the gallery. I was over by the kitchen."',lie:false},
+  {id:'S4',who:'Adrienne Voss',says:'"I\'d already left the building before the lights even flickered."',lie:false},
+  {id:'S5',who:'Lucia Bayard',says:'"I was in the east stairwell. I won\'t tell you who I was with."',lie:false},
+  {id:'S6',who:'Desmond Hale',says:'"I never moved from the lobby all evening."',lie:false},
+  {id:'S7',who:'Tomas Quill',says:'"Marguerite? I\'ve barely spoken to her in weeks."',lie:true},
+  {id:'S8',who:'Marguerite Sole',says:'"I have no idea how anyone could have gotten into the service corridor."',lie:true}
+];
+const tl=document.getElementById('testimonyList');
+const verdicts={};
+statements.forEach(s=>{
+  const d=document.createElement('div');d.className='testimony';
+  d.innerHTML=`<div class="who">${s.who}</div><div class="says">${s.says}</div>
+    <div class="verdict-btns">
+      <button class="vbtn" data-id="${s.id}" data-v="truth">Truth</button>
+      <button class="vbtn" data-id="${s.id}" data-v="lie">Lie</button>
+    </div>`;
+  tl.appendChild(d);
+});
+tl.addEventListener('click',e=>{
+  const b=e.target.closest('.vbtn');if(!b)return;
+  const id=b.dataset.id,v=b.dataset.v;verdicts[id]=v;
+  b.parentElement.querySelectorAll('.vbtn').forEach(x=>x.classList.remove('sel-truth','sel-lie'));
+  b.classList.add(v==='truth'?'sel-truth':'sel-lie');
+});
+function checkTestimony(){
+  const fb=document.getElementById('testFeedback');
+  if(Object.keys(verdicts).length<statements.length){fb.textContent='Mark every statement first.';fb.className='feedback wrong';return;}
+  let wrong=0;statements.forEach(s=>{const want=s.lie?'lie':'truth';if(verdicts[s.id]!==want)wrong++;});
+  if(wrong===0){fb.textContent='All eight correct. The lies cluster on two people — and you can prove each one. Take that to the Deduction Board.';fb.className='feedback correct';markDone('contradictions');}
+  else{fb.textContent=`${wrong} ${wrong===1?'verdict is':'verdicts are'} off. Remember: refusing to answer isn\'t a lie. Re-check against the evidence.`;fb.className='feedback wrong';}
+}
+
+// ---- deduction board ----
+const dedClues=[
+  {id:'D1',clue:'The bar till log shows no sales during the blackout, breaking a stated alibi.',answer:'Tomas Quill'},
+  {id:'D2',clue:'The run-of-show proves the toast ended two minutes before the lights died.',answer:'Marguerite Sole'},
+  {id:'D3',clue:'The kitchen camera places this person elsewhere at 9:47:04 — the keycard was a frame.',answer:'Victor Renner'},
+  {id:'D4',clue:'A valet receipt at 9:31 clears this person entirely.',answer:'Adrienne Voss'},
+  {id:'D5',clue:'Stationary wifi logs in the lobby clear this person.',answer:'Desmond Hale'},
+  {id:'D6',clue:'A stairwell companion explains the evasiveness — an affair, not the theft.',answer:'Lucia Bayard'},
+  {id:'D7',clue:'A wire traced to the co-host\'s account paid off the thief\'s debt — the link between the pair.',answer:'Marguerite Sole'},
+  {id:'D8',clue:'The missing catering badge gave its holder the corridor access to trip the breaker.',answer:'Tomas Quill'}
+];
+const dl=document.getElementById('dedList');
+const dedSel={};
+dedClues.forEach(c=>{
+  const opts=suspects.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');
+  const row=document.createElement('div');row.className='ded-row';
+  row.innerHTML=`<div class="ded-clue">${c.clue}</div>
+    <select data-id="${c.id}"><option value="">— assign —</option>${opts}</select>`;
+  dl.appendChild(row);
+});
+dl.addEventListener('change',e=>{if(e.target.tagName==='SELECT')dedSel[e.target.dataset.id]=e.target.value;});
+function checkDeduction(){
+  const fb=document.getElementById('dedFeedback');
+  if(dedClues.some(c=>!dedSel[c.id])){fb.textContent='Assign all eight clues first.';fb.className='feedback wrong';return;}
+  let wrong=dedClues.filter(c=>dedSel[c.id]!==c.answer).length;
+  if(wrong===0){fb.textContent='Logic holds. Two names carry the weight of guilt — one took the stone, one opened the door. You know who.';fb.className='feedback correct';markDone('deduction');}
+  else{fb.textContent=`${wrong} ${wrong===1?'link doesn\'t':'links don\'t'} hold up. An alibi-clue clears someone; a means/motive-clue implicates them. Re-sort.`;fb.className='feedback wrong';}
+}
+
+// ---- cipher ----
+function checkCode(){
+  const v=document.getElementById('codeGuess').value.trim();
+  const fb=document.getElementById('codeFeedback');
+  if(v==='4927'){fb.textContent='The panel clicks. Code accepted — this is what the saboteur typed in the dark.';fb.className='feedback correct';markDone('cipher');}
+  else{fb.textContent='Wrong code. Recount — every small word counts, and the letter is the FIRST letter of the target word.';fb.className='feedback wrong';}
+}
+
+// ---- accusation ----
+let pickThief=null,pickAcc=null;
+function buildAccuse(gridId,setter){
+  const g=document.getElementById(gridId);
+  suspects.forEach(s=>{
+    const o=document.createElement('div');o.className='ac-opt';o.textContent=s.name;o.tabIndex=0;
+    const choose=()=>{g.querySelectorAll('.ac-opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');setter(s.id);};
+    o.addEventListener('click',choose);
+    o.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
+    g.appendChild(o);
+  });
+}
+buildAccuse('thiefGrid',v=>pickThief=v);
+buildAccuse('accGrid',v=>pickAcc=v);
+function revealAnswer(){document.getElementById('revealBox').classList.add('show');markDone('accuse');}
+
+// ---- progress ----
+function markDone(step){const c=document.querySelector(`.pchip[data-step="${step}"]`);if(c)c.classList.add('done');}
+</script>
+</body>
+</html>
